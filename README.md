@@ -235,9 +235,12 @@ TODO
 ### ❓ Can I restore files directly from the Web UI?
 
 Yes.
-Go to **Snapshots → (select snapshot)** → **Browse**.
-You can download individual files or subfolders directly.
-If you need to restore a large folder or the entire upload directory, use:
+Go to **Snapshots → (select snapshot)**.
+You can download individual files directly.
+Select **Mount as Local Filesystem** to make a Read only mount of repo.
+Or select **Restore Files and Directories** → **(Enter destination)** and hit **Begin Restore** to restore the snapshot to selected folder.
+
+Or you can also use CLI:
 
 ```bash
 kopia snapshot restore <snapshot-id> /restore/path
@@ -247,7 +250,7 @@ kopia snapshot restore <snapshot-id> /restore/path
 
 ### ❓ Where is my Kopia configuration stored?
 
-* System service config (if you used systemd): `/root/.config/kopia`
+* System service config (if you used systemd): `/root/.config/kopia/repository.config`
 
 ---
 
@@ -257,13 +260,7 @@ kopia snapshot restore <snapshot-id> /restore/path
 kopia snapshot verify
 ```
 
-You can also validate specific files:
-
-```bash
-kopia snapshot verify --path /immich/upload
-```
-
-`kopia snapshot verify` checks repository integrity. To remove unreferenced data or force retention cleanup, use Kopia maintenance/GC or configure retention in the Web UI.
+`kopia snapshot verify` checks repository integrity. To remove unreferenced data or force retention cleanup, use Kopia maintenance/GC. Maintenance is scheduled to run by default as long as service is running.
 
 ---
 
@@ -279,7 +276,7 @@ Always store your password securely (password manager or printed copy).
 
 1. Copy the repository storage (e.g., S3 bucket or `/backup/kopia-repo` directory) to the new system.
 2. Install Kopia on the new host.
-3. In the Web UI, choose **“Connect existing repository”**.
+3. In the Web UI, choose **“Connect repository”**.
 4. Enter the same backend configuration and password.
    Your snapshots will appear automatically.
 
@@ -287,7 +284,7 @@ Always store your password securely (password manager or printed copy).
 
 ### ❓ Can I run Kopia inside Docker instead?
 
-Yes, but it is out of scope of this gude.
+Yes but it is out of scope of this gude.
 
 
 ---
