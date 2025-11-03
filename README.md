@@ -160,7 +160,7 @@ Now that your repository is ready, you can use the UI to define **what** to back
 
 
    * In **Snapshot Actions** → **Before snapshot**, select path to `backup-database.sh` downladed from this repo.
-   * In **Snapshot Actions** → **After Snapshot**select `backup-database-del.sh` downladed from this repo.
+   * In **Snapshot Actions** → **After Snapshot** select path to `backup-database-del.sh` downladed from this repo.
 
 ![alt text](image-3.png)
 
@@ -217,6 +217,8 @@ TODO
 * It has official built in GUI.
 * Multiple devices can backup to a single repository and benefit from deduplication and compression.
 * E.g. — a Windows laptop and Immich instance can be backed up to same repo and photos on both devices will be deduplicated.
+
+---
 
 ### ❓ Why doesn’t my scheduled snapshot run automatically?
 
