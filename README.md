@@ -6,7 +6,7 @@ This guide covers **what to back up**, **how to create a Kopia repository**, **a
 
 ---
 
-We will create a Kopia repository (local or S3), run a script that (1) produces a fresh Postgres dump, places it in `UPLOAD_LOCATION/database-backup`, then we will take a Kopia snapshot of your Immich upload folder and config files and finally (3) use another script to delete the database backup.
+We will create a Kopia repository (local or S3), run a script that (1) produces a fresh Postgres dump and places it in `UPLOAD_LOCATION/database-backup`, (2) take a Kopia snapshot of your Immich upload folder and config files, and (3) use another script to delete the ephemeral database backup.
 
 ---
 
@@ -33,15 +33,15 @@ Note: this is tested on Ubuntu 24.04. If you are running on another OS, you will
 
 Official docs show installation methods per OS. Use the distribution’s package (APT), or download the binary. After install, run `kopia --version` to confirm. See Kopia install docs. ([Kopia](https://kopia.io/docs/installation/ "Download & Installation"))
 
-Note: Here it is assumed that we are using kopia natively and not inside docker.
+Note: Here it is assumed that we are using Kopia natively and not inside Docker.
 
 ---
 
 
 ## 4) Start Kopia server on boot (recommended)
 
-We will use systemd service to start kopia on boot. 
-**Note:** This is required for scheduled snapshots and maintainance to work.
+We will use a systemd service to start Kopia on boot.
+**Note:** This is required for scheduled snapshots and maintenance to work.
 
 Create 
 ```bash
@@ -118,7 +118,7 @@ Then you’d connect to the repository and proceed.
 
 ## 6) Database backup scripts
 
-1. Downlaod `backup-database.sh` and `backup-database-del.sh` from this repo.
+1. Download `backup-database.sh` and `backup-database-del.sh` from this repo.
 2. Change `DumpDir` in both script to a folder inside `UPLOAD_LOCATION`.
 
 Database backups will be made in this folder in this pattern: '2025-11-02_dump.sql'
@@ -140,9 +140,9 @@ Now that your repository is ready, you can use the UI to define **what** to back
 
 
 
-4. Next, we will define **“Policy”** 
+2. Next, we will define **“Policy”** 
 
-   * In the UI you’ll find **Scheduling** — pick e.g. **Every 12 h** or **Daily at Time of Day**. It also support full cron expressions.
+   * In the UI you’ll find **Scheduling** — pick e.g. **Every 12 h** or **Daily at Time of Day**. It also supports full cron expressions.
     In this example, backups run at 23:00 every day.
     
 ![alt text](image-1.png)
@@ -159,8 +159,8 @@ Now that your repository is ready, you can use the UI to define **what** to back
 ![alt text](image.png)
 
 
-   * In **Snapshot Actions** → **Before snapshot**, select path to `backup-database.sh` downladed from this repo.
-   * In **Snapshot Actions** → **After Snapshot** select path to `backup-database-del.sh` downladed from this repo.
+   * In **Snapshot Actions** → **Before snapshot**, select the path to `backup-database.sh` downloaded from this repo.
+   * In **Snapshot Actions** → **After Snapshot** select the path to `backup-database-del.sh` downloaded from this repo.
 
 ![alt text](image-3.png)
 
@@ -169,7 +169,7 @@ Now that your repository is ready, you can use the UI to define **what** to back
    * (Optional) Configure Compression, Exclude rules, etc., as needed.
    * Click **Snapshot Now** to begin the backup process.
 
-5. Kopia will schedule snapshots automatically based on that policy (provided the server/service is running).
+3. Kopia will schedule snapshots automatically based on that policy (provided the server/service is running).
 
    * **Tip**: You will still want to verify that scheduled snapshots are running (check in **Tasks**).
    * 1st backup will be slow but subsequent backups will be much faster because only changes will be transmitted.
@@ -213,8 +213,8 @@ TODO
 
 
 ### ❓ Why Kopia and not Restic or Borg?
-* Kopia in cross platform and works on every major OS. 
-* It has official built in GUI.
+* Kopia is cross-platform and works on every major OS.
+* It has an official built-in GUI.
 * Multiple devices can backup to a single repository and benefit from deduplication and compression.
 * E.g. — a Windows laptop and Immich instance can be backed up to same repo and photos on both devices will be deduplicated.
 
@@ -253,8 +253,6 @@ kopia snapshot restore <snapshot-id> /restore/path
 
 ### ❓ How can I check backup integrity?
 
-Use **Web UI → Maintenance → Verify Contents**, or run:
-
 ```bash
 kopia snapshot verify
 ```
@@ -265,7 +263,7 @@ You can also validate specific files:
 kopia snapshot verify --path /immich/upload
 ```
 
-This removes unreferenced data and applies retention rules.
+`kopia snapshot verify` checks repository integrity. To remove unreferenced data or force retention cleanup, use Kopia maintenance/GC or configure retention in the Web UI.
 
 ---
 
